@@ -24,7 +24,11 @@ cp .env.example .env
 set -a; source .env; set +a
 ```
 
-`RUNLODE_MODEL` is optional. When it is empty, every example uses the first model that `GET /v1/models` returns.
+| Variable | Required | Meaning |
+| --- | --- | --- |
+| `RUNLODE_KEY` | yes | Your API key from `/keys` |
+| `RUNLODE_MODEL` | no | A model ID from `GET /v1/models`. When it is empty, every example uses the first model the list returns |
+| `RUNLODE_BASE_URL` | no | Defaults to `https://api.runlode.xyz/v1` |
 
 ## Examples
 
@@ -74,9 +78,14 @@ Errors use the OpenAI shape `{"error": {"message", "type", "param", "code"}}`.
 | Code | Status | What to do |
 | --- | --- | --- |
 | `INVALID_API_KEY` | 401 | Use an active key from `/keys` in the Bearer header |
+| `BALANCE_REQUIRED` | 402 | Your AI balance cannot cover the request. Redeem more credits in `/wallet` or lower `max_tokens` |
 | `model_not_found` | 404 | Use a model ID from `GET /v1/models` |
+| `REQUEST_BUSY` | 429 | Too many requests are running on this wallet at once. Retry when one finishes |
+| `RATE_LIMIT` / `DAILY_API_LIMIT` | 429 | Wait for the limit to reset, then retry |
 | `MODEL_UNAVAILABLE` | 503 | Pick another available model or try again later |
-| `RATE_LIMIT` | 429 | Wait and retry |
+| `BUDGET_LIMIT` | 503 | Provider funding is temporarily unavailable. Retry later |
+
+Errors from the model provider are passed through in the same shape.
 
 The full list is in [Errors](https://runlode.xyz/docs/api/errors).
 
